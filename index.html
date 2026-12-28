@@ -98,14 +98,14 @@
           </div>
 
           <div class="p-5">
-            <!-- Output Volume / Weight Highlight -->
+            <!-- Info Box -->
             <div id="yield-box" class="hidden mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1"></div>
 
             <!-- Ingredients List -->
             <div id="summary-container" class="space-y-2 min-h-[140px]">
               <div class="text-center py-10 text-slate-400 text-sm">
                 <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
-                กรอกจำนวนด้านซ้ายเพื่อคำนวณวัตถุดิบ
+                กรอกจำนวน/น้ำหนักด้านซ้ายเพื่อคำนวณวัตถุดิบ
               </div>
             </div>
 
@@ -177,34 +177,35 @@
     };
 
     // ข้อมูลฝั่งกาแฟ / เมนูขวด (12 รายการ)
+    // พุดดิ้ง (20000394): calcMode = 'weight' (ใส่น้ำหนักเป็นกรัม เทียบ 700g : ผงพุดดิ้ง 0.072)
     const BOTTLE_MENUS = [
-      { id: '20000563', name: 'เทอร์เทิล ไทยเอสเปรสโซ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000537': 45.39, '20000687': 21.26, '20000944': 57.17, '20000945': 55.03 } },
-      { id: '20000564', name: 'เทอร์เทิล ชานมเอิร์ลเกรย์ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000514': 7.00, '20000517': 56.00 } },
-      { id: '20000565', name: 'เทอร์เทิล ชาไทย แบบขวด 220ml', unit: 'ขวด', recipe: { '20000808': 25.00, '20000944': 57.17, '20000945': 55.03 } },
-      { id: '20000648', name: 'เทอร์เทิล นมสดสตรอว์เบอร์รี แบบขวด 220ml', unit: 'ขวด', recipe: { '20000537': 201.75, '20001271': 43.00 } },
-      { id: '20000754', name: 'เทอร์เทิล อเมริกาโน แบบขวด 220ml', unit: 'ขวด', recipe: { '20000687': 21.26 } },
-      { id: '20000755', name: 'เทอร์เทิล ลาเต้ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000537': 176.53, '20000687': 21.26 } },
-      { id: '20000809', name: 'เทอร์เทิล ชามะนาว แบบขวด 220ml', unit: 'ขวด', recipe: { '20000803': 8.00, '20000808': 20.00, '20001072': 4.00 } },
-      { id: '20001048', name: 'เทอร์เทิล ดาร์กโกโก้ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000944': 83.00, '20000945': 33.00, '20001087': 16.00 } },
-      { id: '20001180', name: 'เทอร์เทิล มัทฉะลาเต้ แบบขวด 220ml', unit: 'ขวด', recipe: { '20001393': 10.00, '20000537': 50.00, '20000944': 83.00 } },
-      { id: '20001181', name: 'เทอร์เทิล น้ำผึ้งมะนาว แบบขวด 220ml', unit: 'ขวด', recipe: { '20000803': 75.00, '20000863': 60.00 } },
-      { id: '20000955', name: 'เทอร์เทิล น้ำส้ม 100% 240ml', unit: 'ขวด', recipe: { '20000961': 250.00 } },
-      { id: '20000394', name: 'พุดดิ้ง (1 สูตรเซ็ตตัวได้ ~700g)', unit: 'สูตร', yieldWeight: 700, recipe: { '20000527': 0.072 } }
+      { id: '20000563', name: 'เทอร์เทิล ไทยเอสเปรสโซ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000537': 45.39, '20000687': 21.26, '20000944': 57.17, '20000945': 55.03 } },
+      { id: '20000564', name: 'เทอร์เทิล ชานมเอิร์ลเกรย์ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000514': 7.00, '20000517': 56.00 } },
+      { id: '20000565', name: 'เทอร์เทิล ชาไทย แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000808': 25.00, '20000944': 57.17, '20000945': 55.03 } },
+      { id: '20000648', name: 'เทอร์เทิล นมสดสตรอว์เบอร์รี แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000537': 201.75, '20001271': 43.00 } },
+      { id: '20000754', name: 'เทอร์เทิล อเมริกาโน แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000687': 21.26 } },
+      { id: '20000755', name: 'เทอร์เทิล ลาเต้ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000537': 176.53, '20000687': 21.26 } },
+      { id: '20000809', name: 'เทอร์เทิล ชามะนาว แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000803': 8.00, '20000808': 20.00, '20001072': 4.00 } },
+      { id: '20001048', name: 'เทอร์เทิล ดาร์กโกโก้ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000944': 83.00, '20000945': 33.00, '20001087': 16.00 } },
+      { id: '20001180', name: 'เทอร์เทิล มัทฉะลาเต้ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20001393': 10.00, '20000537': 50.00, '20000944': 83.00 } },
+      { id: '20001181', name: 'เทอร์เทิล น้ำผึ้งมะนาว แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000803': 75.00, '20000863': 60.00 } },
+      { id: '20000955', name: 'เทอร์เทิล น้ำส้ม 100% 240ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000961': 250.00 } },
+      { id: '20000394', name: 'พุดดิ้ง (ใส่น้ำหนักที่ชั่งได้)', unit: 'g', calcMode: 'pudding_weight', baseYield: 700, ratioNote: '700g : ผงพุดดิ้ง 0.072', recipe: { '20000527': 0.072 } }
     ];
 
     // ข้อมูลฝั่งบริวชา (4 รายการ)
+    // calcMode = 'divide_ratio' (กรอกปริมาตร/น้ำหนักน้ำชาที่ชั่งได้ แล้วหารด้วยสัดส่วนน้ำ)
     const TEA_MENUS = [
-      { id: 'TEA-01', name: 'ชาเชียวมะลิ (ได้น้ำชา 2,600 ml/สูตร)', unit: 'สูตร', yieldVol: 2600, ratioNote: 'สัดส่วน: ปริมาตรน้ำ 40', recipe: { '20000534': 40 } },
-      { id: 'TEA-02', name: 'ชาเอิร์ลเกรย์ (ได้น้ำชา 2,600 ml/สูตร)', unit: 'สูตร', yieldVol: 2600, ratioNote: 'สัดส่วน: ปริมาตรน้ำ 30', recipe: { '20000514': 30 } },
-      { id: 'TEA-03', name: 'ชาไทย (ได้น้ำชา 2,600 ml/สูตร)', unit: 'สูตร', yieldVol: 2600, ratioNote: 'สัดส่วน: ปริมาตรน้ำ 7.5', recipe: { '20000808': 7.5 } },
-      { id: 'TEA-04', name: 'ชานมเอิร์ลเกรย์ (ได้น้ำชานม 3,430 ml/สูตร)', unit: 'สูตร', yieldVol: 3430, ratioNote: 'ชา 30 / ผงครีม 4', recipe: { '20000514': 30, '20000517': 4 } }
+      { id: 'TEA-01', name: 'ชาเชียวมะลิ (ชั่งน้ำหนักน้ำชา)', unit: 'ml/g', calcMode: 'divide_ratio', stdYield: 2600, ratioNote: 'สัดส่วนน้ำ = 40 (1 สูตร ~2,600 ml)', recipe: { '20000534': 40 } },
+      { id: 'TEA-02', name: 'ชาเอิร์ลเกรย์ (ชั่งน้ำหนักน้ำชา)', unit: 'ml/g', calcMode: 'divide_ratio', stdYield: 2600, ratioNote: 'สัดส่วนน้ำ = 30 (1 สูตร ~2,600 ml)', recipe: { '20000514': 30 } },
+      { id: 'TEA-03', name: 'ชาไทย (ชั่งน้ำหนักน้ำชา)', unit: 'ml/g', calcMode: 'divide_ratio', stdYield: 2600, ratioNote: 'สัดส่วนน้ำ = 7.5 (1 สูตร ~2,600 ml)', recipe: { '20000808': 7.5 } },
+      { id: 'TEA-04', name: 'ชานมเอิร์ลเกรย์ (ชั่งน้ำหนักน้ำชานม)', unit: 'ml/g', calcMode: 'divide_ratio', stdYield: 3430, ratioNote: 'ชา 30 / ผงครีม 4 (1 สูตร ~3,430 ml)', recipe: { '20000514': 30, '20000517': 4 } }
     ];
 
     let currentTab = 'bottle';
     let quantities = {};
     let historyCache = [];
 
-    // Init
     document.addEventListener('DOMContentLoaded', () => {
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('recordDate').value = today;
@@ -232,7 +233,7 @@
         document.getElementById('view-calculator').classList.remove('hidden');
         document.getElementById('list-title').innerHTML = tab === 'bottle'
           ? '<i data-lucide="list-checks" class="w-5 h-5 text-emerald-700"></i> รายการผลิตเมนูขวด (12 รายการ)'
-          : '<i data-lucide="list-checks" class="w-5 h-5 text-emerald-700"></i> รายการบริวชา / Brew (4 รายการ)';
+          : '<i data-lucide="scale" class="w-5 h-5 text-emerald-700"></i> ชั่งน้ำหนักน้ำชาที่ต้องการตัด (4 รายการ)';
         renderMenuList();
         updateSummary();
       }
@@ -245,27 +246,38 @@
 
       container.innerHTML = menus.map(m => {
         const qty = quantities[m.id] || 0;
+        const isWeightInput = m.calcMode === 'pudding_weight' || m.calcMode === 'divide_ratio';
         const recipeText = Object.entries(m.recipe)
-          .map(([sku, val]) => `${sku} (${val})`)
+          .map(([sku, val]) => `${sku} (${m.calcMode === 'divide_ratio' ? '÷' : ''}${val})`)
           .join(' • ');
 
         return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${qty > 0 ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-slate-200/70'} flex items-center justify-between gap-3 transition">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${qty > 0 ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-slate-200/70'} flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 mb-0.5">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
                 <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${m.id}</span>
                 ${m.ratioNote ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">${m.ratioNote}</span>` : ''}
               </div>
               <h3 class="font-semibold text-sm text-slate-800 leading-snug">${m.name}</h3>
               <p class="text-[11px] text-slate-400 truncate mt-0.5">${recipeText}</p>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="changeQty('${m.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition">-</button>
-              <input type="number" min="0" step="1" value="${qty === 0 ? '' : qty}" placeholder="0"
-                oninput="setQty('${m.id}', this.value)"
-                class="w-14 h-8 text-center font-bold text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none" />
-              <button onclick="changeQty('${m.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center transition">+</button>
-              <span class="text-[11px] text-slate-500 w-7 text-center">${m.unit}</span>
+            <div class="flex items-center justify-end gap-1.5 shrink-0">
+              ${isWeightInput ? `
+                <button onclick="setQuickWeight('${m.id}', ${m.baseYield || m.stdYield})" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-1.5 rounded-lg font-medium transition">
+                  1 สูตร (${m.baseYield || m.stdYield})
+                </button>
+                <input type="number" min="0" step="any" value="${qty === 0 ? '' : qty}" placeholder="กรอกน้ำหนัก"
+                  oninput="setQty('${m.id}', this.value)"
+                  class="w-24 h-9 px-2 text-center font-bold text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none" />
+                <span class="text-xs font-medium text-slate-500 w-9 text-center">${m.unit}</span>
+              ` : `
+                <button onclick="changeQty('${m.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition">-</button>
+                <input type="number" min="0" step="1" value="${qty === 0 ? '' : qty}" placeholder="0"
+                  oninput="setQty('${m.id}', this.value)"
+                  class="w-14 h-8 text-center font-bold text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none" />
+                <button onclick="changeQty('${m.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center transition">+</button>
+                <span class="text-xs text-slate-500 w-8 text-center">${m.unit}</span>
+              `}
             </div>
           </div>
         `;
@@ -274,8 +286,13 @@
 
     function changeQty(id, delta) {
       const current = parseFloat(quantities[id] || 0);
-      const next = Math.max(0, current + delta);
-      quantities[id] = next;
+      quantities[id] = Math.max(0, current + delta);
+      renderMenuList();
+      updateSummary();
+    }
+
+    function setQuickWeight(id, val) {
+      quantities[id] = val;
       renderMenuList();
       updateSummary();
     }
@@ -296,45 +313,53 @@
       const menus = currentTab === 'bottle' ? BOTTLE_MENUS : TEA_MENUS;
       const items = [];
       const totals = {};
-      let totalTeaVol = 0;
-      let totalPuddingWeight = 0;
+      const notes = [];
 
       menus.forEach(m => {
         const qty = parseFloat(quantities[m.id] || 0);
         if (qty > 0) {
           items.push({ id: m.id, name: m.name, qty, unit: m.unit });
-          if (m.yieldVol) totalTeaVol += m.yieldVol * qty;
-          if (m.yieldWeight) totalPuddingWeight += m.yieldWeight * qty;
 
           Object.entries(m.recipe).forEach(([sku, val]) => {
-            totals[sku] = (totals[sku] || 0) + (val * qty);
+            let cutAmount = 0;
+            if (m.calcMode === 'multiply') {
+              cutAmount = val * qty;
+            } else if (m.calcMode === 'pudding_weight') {
+              // พุดดิ้ง: เทียบน้ำหนักที่กรอก กับ 700g (700g ใช้ผง 0.072)
+              cutAmount = (qty / m.baseYield) * val;
+            } else if (m.calcMode === 'divide_ratio') {
+              // ชา: ปริมาตรน้ำชาที่กรอก หารด้วยสัดส่วนน้ำ
+              cutAmount = qty / val;
+            }
+            totals[sku] = (totals[sku] || 0) + cutAmount;
           });
+
+          if (m.calcMode === 'pudding_weight') {
+            notes.push(`พุดดิ้ง ${qty.toLocaleString()} g = ${(qty / m.baseYield).toFixed(2)} สูตร`);
+          }
+          if (m.calcMode === 'divide_ratio') {
+            notes.push(`${m.id} ชั่งได้ ${qty.toLocaleString()} ml/g (${(qty / m.stdYield).toFixed(2)} สูตร)`);
+          }
         }
       });
 
       const ingredients = Object.entries(totals).map(([sku, amount]) => ({
         sku,
         name: INGREDIENTS[sku]?.name || sku,
-        amount: Number(amount.toFixed(3))
+        amount: Number(amount.toFixed(4))
       }));
 
-      return { items, ingredients, totalTeaVol, totalPuddingWeight };
+      return { items, ingredients, notes };
     }
 
     function updateSummary() {
-      const { items, ingredients, totalTeaVol, totalPuddingWeight } = calculateTotals();
+      const { items, ingredients, notes } = calculateTotals();
       const container = document.getElementById('summary-container');
       const yieldBox = document.getElementById('yield-box');
 
-      if (totalTeaVol > 0 || totalPuddingWeight > 0) {
+      if (notes.length > 0) {
         yieldBox.classList.remove('hidden');
-        yieldBox.innerHTML = '';
-        if (totalPuddingWeight > 0) {
-          yieldBox.innerHTML += `<div><strong>น้ำหนักพุดดิ้งสุทธิ:</strong> ~${totalPuddingWeight.toLocaleString()} g</div>`;
-        }
-        if (totalTeaVol > 0) {
-          yieldBox.innerHTML += `<div><strong>ปริมาตรน้ำชารวม:</strong> ${totalTeaVol.toLocaleString()} ml</div>`;
-        }
+        yieldBox.innerHTML = notes.map(n => `<div>• ${n}</div>`).join('');
       } else {
         yieldBox.classList.add('hidden');
       }
@@ -343,7 +368,7 @@
         container.innerHTML = `
           <div class="text-center py-10 text-slate-400 text-sm">
             <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
-            กรอกจำนวนด้านซ้ายเพื่อคำนวณวัตถุดิบ
+            กรอกจำนวน/น้ำหนักด้านซ้ายเพื่อคำนวณวัตถุดิบ
           </div>`;
         lucide.createIcons();
         return;
@@ -356,7 +381,7 @@
             <p class="text-xs font-medium text-slate-700 mt-0.5 leading-tight">${ing.name}</p>
           </div>
           <div class="text-right shrink-0">
-            <span class="text-base font-bold text-slate-900">${ing.amount.toLocaleString(undefined, { maximumFractionDigits: 3 })}</span>
+            <span class="text-base font-bold text-slate-900">${ing.amount.toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
           </div>
         </div>
       `).join('');
@@ -386,7 +411,7 @@
 
       const { items, ingredients } = calculateTotals();
       if (items.length === 0) {
-        Swal.fire('ยังไม่มีข้อมูล', 'กรุณากรอกจำนวนรายการอย่างน้อย 1 รายการ', 'info');
+        Swal.fire('ยังไม่มีข้อมูล', 'กรุณากรอกจำนวนหรือน้ำหนักอย่างน้อย 1 รายการ', 'info');
         return;
       }
 
@@ -471,7 +496,7 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div>
-                <p class="font-bold text-slate-600 mb-1.5">รายการที่ผลิต</p>
+                <p class="font-bold text-slate-600 mb-1.5">รายการที่ผลิต / ชั่งน้ำหนัก</p>
                 <ul class="space-y-1 text-slate-700">
                   ${r.items.map(i => `<li>• ${i.name} — <strong>${i.qty} ${i.unit}</strong></li>`).join('')}
                 </ul>
