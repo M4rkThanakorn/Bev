@@ -177,6 +177,7 @@
     };
 
     // ข้อมูลฝั่งกาแฟ / เมนูขวด (12 รายการ)
+    // พุดดิ้ง (20000394): นำน้ำหนักที่ชั่งได้ คูณ 0.072 โดยตรง
     const BOTTLE_MENUS = [
       { id: '20000563', name: 'เทอร์เทิล ไทยเอสเปรสโซ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000537': 45.39, '20000687': 21.26, '20000944': 57.17, '20000945': 55.03 } },
       { id: '20000564', name: 'เทอร์เทิล ชานมเอิร์ลเกรย์ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000514': 7.00, '20000517': 56.00 } },
@@ -189,7 +190,7 @@
       { id: '20001180', name: 'เทอร์เทิล มัทฉะลาเต้ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20001393': 10.00, '20000537': 50.00, '20000944': 83.00 } },
       { id: '20001181', name: 'เทอร์เทิล น้ำผึ้งมะนาว แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000803': 75.00, '20000863': 60.00 } },
       { id: '20000955', name: 'เทอร์เทิล น้ำส้ม 100% 240ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000961': 250.00 } },
-      { id: '20000394', name: 'พุดดิ้ง (ใส่น้ำหนักที่ชั่งได้)', unit: 'g', calcMode: 'pudding_weight', baseYield: 700, ratioNote: '700g : ผงพุดดิ้ง 0.072', recipe: { '20000527': 0.072 } }
+      { id: '20000394', name: 'พุดดิ้ง (ใส่น้ำหนักที่ชั่งได้)', unit: 'g', calcMode: 'pudding_weight', baseYield: 700, ratioNote: 'น้ำหนักที่ชั่งได้ × 0.072', recipe: { '20000527': 0.072 } }
     ];
 
     // ข้อมูลฝั่งบริวชา (4 รายการ)
@@ -259,7 +260,7 @@
         const qty = quantities[m.id] || 0;
         const isWeightInput = m.calcMode === 'pudding_weight' || m.calcMode === 'divide_ratio';
         const recipeText = Object.entries(m.recipe)
-          .map(([sku, val]) => `${sku} (${m.calcMode === 'divide_ratio' ? '÷' : ''}${val})`)
+          .map(([sku, val]) => `${sku} (${m.calcMode === 'divide_ratio' ? '÷' : '×'}${val})`)
           .join(' • ');
 
         return `
@@ -333,10 +334,9 @@
 
           Object.entries(m.recipe).forEach(([sku, val]) => {
             let cutAmount = 0;
-            if (m.calcMode === 'multiply') {
-              cutAmount = val * qty;
-            } else if (m.calcMode === 'pudding_weight') {
-              cutAmount = (qty / m.baseYield) * val;
+            if (m.calcMode === 'multiply' || m.calcMode === 'pudding_weight') {
+              // พุดดิ้ง: นำน้ำหนักที่ชั่งได้ คูณ 0.072 โดยตรง
+              cutAmount = qty * val;
             } else if (m.calcMode === 'divide_ratio') {
               cutAmount = qty / val;
             }
@@ -344,7 +344,7 @@
           });
 
           if (m.calcMode === 'pudding_weight') {
-            notes.push(`พุดดิ้ง ${qty.toLocaleString()} g = ${(qty / m.baseYield).toFixed(2)} สูตร`);
+            notes.push(`พุดดิ้ง ${qty.toLocaleString()} g × 0.072 = ${(qty * 0.072).toLocaleString(undefined, { maximumFractionDigits: 4 })}`);
           }
           if (m.calcMode === 'divide_ratio') {
             notes.push(`${m.id} ชั่งได้ ${qty.toLocaleString()} ml/g (${(qty / m.stdYield).toFixed(2)} สูตร)`);
