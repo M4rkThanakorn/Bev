@@ -93,7 +93,7 @@
               <h3 class="font-bold text-sm sm:text-base">สรุปยอดวัตถุดิบที่ต้องตัด</h3>
             </div>
             <button onclick="copySummary()" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกทั้งหมด
             </button>
           </div>
 
@@ -177,7 +177,6 @@
     };
 
     // ข้อมูลฝั่งกาแฟ / เมนูขวด (12 รายการ)
-    // พุดดิ้ง (20000394): calcMode = 'weight' (ใส่น้ำหนักเป็นกรัม เทียบ 700g : ผงพุดดิ้ง 0.072)
     const BOTTLE_MENUS = [
       { id: '20000563', name: 'เทอร์เทิล ไทยเอสเปรสโซ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000537': 45.39, '20000687': 21.26, '20000944': 57.17, '20000945': 55.03 } },
       { id: '20000564', name: 'เทอร์เทิล ชานมเอิร์ลเกรย์ แบบขวด 220ml', unit: 'ขวด', calcMode: 'multiply', recipe: { '20000514': 7.00, '20000517': 56.00 } },
@@ -194,7 +193,6 @@
     ];
 
     // ข้อมูลฝั่งบริวชา (4 รายการ)
-    // calcMode = 'divide_ratio' (กรอกปริมาตร/น้ำหนักน้ำชาที่ชั่งได้ แล้วหารด้วยสัดส่วนน้ำ)
     const TEA_MENUS = [
       { id: 'TEA-01', name: 'ชาเชียวมะลิ (ชั่งน้ำหนักน้ำชา)', unit: 'ml/g', calcMode: 'divide_ratio', stdYield: 2600, ratioNote: 'สัดส่วนน้ำ = 40 (1 สูตร ~2,600 ml)', recipe: { '20000534': 40 } },
       { id: 'TEA-02', name: 'ชาเอิร์ลเกรย์ (ชั่งน้ำหนักน้ำชา)', unit: 'ml/g', calcMode: 'divide_ratio', stdYield: 2600, ratioNote: 'สัดส่วนน้ำ = 30 (1 สูตร ~2,600 ml)', recipe: { '20000514': 30 } },
@@ -212,6 +210,19 @@
       renderMenuList();
       lucide.createIcons();
     });
+
+    function copyCode(code) {
+      navigator.clipboard.writeText(code).then(() => {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `คัดลอกรหัส ${code} แล้ว`,
+          showConfirmButton: false,
+          timer: 1100
+        });
+      });
+    }
 
     function switchTab(tab) {
       currentTab = tab;
@@ -325,10 +336,8 @@
             if (m.calcMode === 'multiply') {
               cutAmount = val * qty;
             } else if (m.calcMode === 'pudding_weight') {
-              // พุดดิ้ง: เทียบน้ำหนักที่กรอก กับ 700g (700g ใช้ผง 0.072)
               cutAmount = (qty / m.baseYield) * val;
             } else if (m.calcMode === 'divide_ratio') {
-              // ชา: ปริมาตรน้ำชาที่กรอก หารด้วยสัดส่วนน้ำ
               cutAmount = qty / val;
             }
             totals[sku] = (totals[sku] || 0) + cutAmount;
@@ -377,14 +386,20 @@
       container.innerHTML = ingredients.map(ing => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
           <div class="min-w-0">
-            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-1.5 py-0.5 rounded">${ing.sku}</span>
-            <p class="text-xs font-medium text-slate-700 mt-0.5 leading-tight">${ing.name}</p>
+            <button type="button" onclick="copyCode('${ing.sku}')" title="คลิกเพื่อคัดลอกรหัส"
+              class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 active:scale-95 px-2 py-0.5 rounded-md transition cursor-pointer">
+              <i data-lucide="barcode" class="w-3 h-3"></i>
+              <span>${ing.sku}</span>
+              <i data-lucide="copy" class="w-3 h-3 opacity-70"></i>
+            </button>
+            <p class="text-xs font-medium text-slate-700 mt-1 leading-tight">${ing.name}</p>
           </div>
           <div class="text-right shrink-0">
             <span class="text-base font-bold text-slate-900">${ing.amount.toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
           </div>
         </div>
       `).join('');
+      lucide.createIcons();
     }
 
     function copySummary() {
@@ -502,9 +517,17 @@
                 </ul>
               </div>
               <div>
-                <p class="font-bold text-slate-600 mb-1.5">วัตถุดิบที่ตัดรวม</p>
-                <ul class="space-y-1 text-slate-700">
-                  ${r.ingredients.map(ing => `<li><span class="text-emerald-700 font-semibold">${ing.sku}</span> ${ing.name}: <strong>${ing.amount}</strong></li>`).join('')}
+                <p class="font-bold text-slate-600 mb-1.5">วัตถุดิบที่ตัดรวม (แตะรหัสเพื่อคัดลอก)</p>
+                <ul class="space-y-1.5 text-slate-700">
+                  ${r.ingredients.map(ing => `
+                    <li class="flex items-center justify-between gap-2">
+                      <span>
+                        <button type="button" onclick="copyCode('${ing.sku}')" class="text-emerald-700 hover:underline font-bold cursor-pointer">${ing.sku}</button>
+                        ${ing.name}
+                      </span>
+                      <strong>${ing.amount}</strong>
+                    </li>
+                  `).join('')}
                 </ul>
               </div>
             </div>
