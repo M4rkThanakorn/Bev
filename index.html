@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบตัดวัตถุดิบเมนูขวด & บริวชา | สาขาสนามกีฬาแห่งชาติ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #f3f6f4;
+    }
+    .turtle-gradient {
+      background: linear-gradient(135deg, #005b46 0%, #008568 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .active-tab {
+      background-color: #006b54;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 107, 84, 0.25);
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen pb-24 lg:pb-12">
+
+  <!-- Header -->
+  <header class="turtle-gradient text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2.5 rounded-xl">
+          <i data-lucide="package-minus" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">ระบบตัดวัตถุดิบเมนูขวด & บริวชา</h1>
+          <p class="text-xs sm:text-sm text-emerald-100">Turtle Shop • สาขาสนามกีฬาแห่งชาติ</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs bg-black/15 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+        <i data-lucide="calendar" class="w-4 h-4"></i>
+        <input type="date" id="recordDate" class="bg-transparent text-white outline-none font-medium cursor-pointer" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 mt-5">
+    <!-- Navigation Tabs -->
+    <div class="flex gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/70 mb-5 overflow-x-auto">
+      <button onclick="switchTab('bottle')" id="tab-bottle" class="active-tab flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="cup-soda" class="w-4 h-4"></i> ฝั่งกาแฟ / เมนูขวด
+      </button>
+      <button onclick="switchTab('tea')" id="tab-tea" class="text-slate-600 hover:bg-slate-100 flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="coffee" class="w-4 h-4"></i> ฝั่งบริวชา (Brew)
+      </button>
+      <button onclick="switchTab('history')" id="tab-history" class="text-slate-600 hover:bg-slate-100 flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+        <i data-lucide="history" class="w-4 h-4"></i> ประวัติย้อนหลัง
+      </button>
+    </div>
+
+    <!-- Calculator View (Bottle & Tea) -->
+    <div id="view-calculator" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Menu Input List -->
+      <div class="lg:col-span-7 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 id="list-title" class="font-bold text-slate-700 text-base flex items-center gap-2">
+            <i data-lucide="list-checks" class="w-5 h-5 text-emerald-700"></i> รายการผลิตเมนูขวด (12 รายการ)
+          </h2>
+          <button onclick="resetQuantities()" class="text-xs text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> ล้างค่า
+          </button>
+        </div>
+        <div id="menu-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Right: Real-time Summary Panel -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24">
+        <div class="glass-card rounded-2xl shadow-md border border-slate-200/80 overflow-hidden">
+          <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="calculator" class="w-5 h-5 text-emerald-400"></i>
+              <h3 class="font-bold text-sm sm:text-base">สรุปยอดวัตถุดิบที่ต้องตัด</h3>
+            </div>
+            <button onclick="copySummary()" class="text-xs bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg flex items-center gap-1 transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก
+            </button>
+          </div>
+
+          <div class="p-5">
+            <!-- Output Volume / Weight Highlight -->
+            <div id="yield-box" class="hidden mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 space-y-1"></div>
+
+            <!-- Ingredients List -->
+            <div id="summary-container" class="space-y-2 min-h-[140px]">
+              <div class="text-center py-10 text-slate-400 text-sm">
+                <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                กรอกจำนวนด้านซ้ายเพื่อคำนวณวัตถุดิบ
+              </div>
+            </div>
+
+            <!-- Note & Recorder -->
+            <div class="mt-5 pt-4 border-t border-slate-100 space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อผู้บันทึก (ไม่บังคับ)</label>
+                <input type="text" id="recorderName" placeholder="เช่น กะเช้า / ชื่อเล่น" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">หมายเหตุ</label>
+                <input type="text" id="recordNote" placeholder="เช่น ผลิตเผื่อวันเสาร์-อาทิตย์" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 outline-none" />
+              </div>
+              <button onclick="saveToSheet()" id="btnSave" class="w-full turtle-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <i data-lucide="save" class="w-5 h-5"></i> บันทึกการตัดสต็อกลง Google Sheet
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History View -->
+    <div id="view-history" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="flex flex-col sm:flex-row gap-2 flex-1">
+          <input type="date" id="filterDate" class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600" />
+          <select id="filterCategory" class="px-3 py-2 text-sm border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="all">ทุกประเภท</option>
+            <option value="bottle">ฝั่งกาแฟ / เมนูขวด</option>
+            <option value="tea">ฝั่งบริวชา (Brew)</option>
+          </select>
+        </div>
+        <button onclick="loadHistory()" class="bg-slate-900 text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-slate-800 transition">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i> รีเฟรชข้อมูล
+        </button>
+      </div>
+
+      <div id="history-container" class="space-y-3">
+        <div class="text-center py-12 text-slate-400">กำลังโหลดประวัติ...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ==========================================
+    // ตั้งค่า URL ของ Google Apps Script ที่นี่
+    // ==========================================
+    const API_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+    // ข้อมูลวัตถุดิบ (Master Data)
+    const INGREDIENTS = {
+      '20000537': { name: 'เมจินมสดรสจืด 2 ลิตร สำหรับชงกาแฟ-ชา' },
+      '20000687': { name: 'คอฟฟี่เวิร์คส์ คาเฟ่ซาโบรโซ่ 500g' },
+      '20000944': { name: 'คาร์เนชั่นนมข้นจืด 405g TOPS' },
+      '20000945': { name: 'คาร์เนชั่นครีมเทียมข้นหวาน 388g TOPS' },
+      '20000514': { name: 'ชาเอิร์ลเกรย์ 100g x50' },
+      '20000517': { name: 'ผงครีม 1000g x12' },
+      '20000808': { name: 'ชาผงปรุงสำเร็จ ชาตรามือ 400 กรัม' },
+      '20001271': { name: 'โอเอมบี น้ำผลไม้เข้มข้นสตรอว์เบอร์รี่ 1000ml' },
+      '20000803': { name: 'เลม่อนสด 1kg' },
+      '20001072': { name: 'ผงมะนาวตราคะนอร์ 400g' },
+      '20001087': { name: 'เอ็กซ์ตราบรูธ ผงโกโก้ 1000g' },
+      '20001393': { name: 'คอฟฟี่เวิร์คส์ ผงนิชิโอะมัชฉะ 1000g' },
+      '20000863': { name: 'น้ำผึ้งเวชพงษ์ 1070g' },
+      '20000961': { name: 'น้ำส้ม HPP 1000 ml' },
+      '20000527': { name: 'ผงพุดดิ้งนม 1,000 g' },
+      '20000534': { name: 'ใบชาเขียว' }
+    };
+
+    // ข้อมูลฝั่งกาแฟ / เมนูขวด (12 รายการ)
+    const BOTTLE_MENUS = [
+      { id: '20000563', name: 'เทอร์เทิล ไทยเอสเปรสโซ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000537': 45.39, '20000687': 21.26, '20000944': 57.17, '20000945': 55.03 } },
+      { id: '20000564', name: 'เทอร์เทิล ชานมเอิร์ลเกรย์ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000514': 7.00, '20000517': 56.00 } },
+      { id: '20000565', name: 'เทอร์เทิล ชาไทย แบบขวด 220ml', unit: 'ขวด', recipe: { '20000808': 25.00, '20000944': 57.17, '20000945': 55.03 } },
+      { id: '20000648', name: 'เทอร์เทิล นมสดสตรอว์เบอร์รี แบบขวด 220ml', unit: 'ขวด', recipe: { '20000537': 201.75, '20001271': 43.00 } },
+      { id: '20000754', name: 'เทอร์เทิล อเมริกาโน แบบขวด 220ml', unit: 'ขวด', recipe: { '20000687': 21.26 } },
+      { id: '20000755', name: 'เทอร์เทิล ลาเต้ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000537': 176.53, '20000687': 21.26 } },
+      { id: '20000809', name: 'เทอร์เทิล ชามะนาว แบบขวด 220ml', unit: 'ขวด', recipe: { '20000803': 8.00, '20000808': 20.00, '20001072': 4.00 } },
+      { id: '20001048', name: 'เทอร์เทิล ดาร์กโกโก้ แบบขวด 220ml', unit: 'ขวด', recipe: { '20000944': 83.00, '20000945': 33.00, '20001087': 16.00 } },
+      { id: '20001180', name: 'เทอร์เทิล มัทฉะลาเต้ แบบขวด 220ml', unit: 'ขวด', recipe: { '20001393': 10.00, '20000537': 50.00, '20000944': 83.00 } },
+      { id: '20001181', name: 'เทอร์เทิล น้ำผึ้งมะนาว แบบขวด 220ml', unit: 'ขวด', recipe: { '20000803': 75.00, '20000863': 60.00 } },
+      { id: '20000955', name: 'เทอร์เทิล น้ำส้ม 100% 240ml', unit: 'ขวด', recipe: { '20000961': 250.00 } },
+      { id: '20000394', name: 'พุดดิ้ง (1 สูตรเซ็ตตัวได้ ~700g)', unit: 'สูตร', yieldWeight: 700, recipe: { '20000527': 0.072 } }
+    ];
+
+    // ข้อมูลฝั่งบริวชา (4 รายการ)
+    const TEA_MENUS = [
+      { id: 'TEA-01', name: 'ชาเชียวมะลิ (ได้น้ำชา 2,600 ml/สูตร)', unit: 'สูตร', yieldVol: 2600, ratioNote: 'สัดส่วน: ปริมาตรน้ำ 40', recipe: { '20000534': 40 } },
+      { id: 'TEA-02', name: 'ชาเอิร์ลเกรย์ (ได้น้ำชา 2,600 ml/สูตร)', unit: 'สูตร', yieldVol: 2600, ratioNote: 'สัดส่วน: ปริมาตรน้ำ 30', recipe: { '20000514': 30 } },
+      { id: 'TEA-03', name: 'ชาไทย (ได้น้ำชา 2,600 ml/สูตร)', unit: 'สูตร', yieldVol: 2600, ratioNote: 'สัดส่วน: ปริมาตรน้ำ 7.5', recipe: { '20000808': 7.5 } },
+      { id: 'TEA-04', name: 'ชานมเอิร์ลเกรย์ (ได้น้ำชานม 3,430 ml/สูตร)', unit: 'สูตร', yieldVol: 3430, ratioNote: 'ชา 30 / ผงครีม 4', recipe: { '20000514': 30, '20000517': 4 } }
+    ];
+
+    let currentTab = 'bottle';
+    let quantities = {};
+    let historyCache = [];
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('recordDate').value = today;
+      renderMenuList();
+      lucide.createIcons();
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['bottle', 'tea', 'history'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'active-tab flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all';
+        } else {
+          btn.className = 'text-slate-600 hover:bg-slate-100 flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all';
+        }
+      });
+
+      if (tab === 'history') {
+        document.getElementById('view-calculator').classList.add('hidden');
+        document.getElementById('view-history').classList.remove('hidden');
+        loadHistory();
+      } else {
+        document.getElementById('view-history').classList.add('hidden');
+        document.getElementById('view-calculator').classList.remove('hidden');
+        document.getElementById('list-title').innerHTML = tab === 'bottle'
+          ? '<i data-lucide="list-checks" class="w-5 h-5 text-emerald-700"></i> รายการผลิตเมนูขวด (12 รายการ)'
+          : '<i data-lucide="list-checks" class="w-5 h-5 text-emerald-700"></i> รายการบริวชา / Brew (4 รายการ)';
+        renderMenuList();
+        updateSummary();
+      }
+      lucide.createIcons();
+    }
+
+    function renderMenuList() {
+      const container = document.getElementById('menu-container');
+      const menus = currentTab === 'bottle' ? BOTTLE_MENUS : TEA_MENUS;
+
+      container.innerHTML = menus.map(m => {
+        const qty = quantities[m.id] || 0;
+        const recipeText = Object.entries(m.recipe)
+          .map(([sku, val]) => `${sku} (${val})`)
+          .join(' • ');
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${qty > 0 ? 'border-emerald-500 ring-1 ring-emerald-500/20' : 'border-slate-200/70'} flex items-center justify-between gap-3 transition">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${m.id}</span>
+                ${m.ratioNote ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">${m.ratioNote}</span>` : ''}
+              </div>
+              <h3 class="font-semibold text-sm text-slate-800 leading-snug">${m.name}</h3>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${recipeText}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="changeQty('${m.id}', -1)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center transition">-</button>
+              <input type="number" min="0" step="1" value="${qty === 0 ? '' : qty}" placeholder="0"
+                oninput="setQty('${m.id}', this.value)"
+                class="w-14 h-8 text-center font-bold text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-600 outline-none" />
+              <button onclick="changeQty('${m.id}', 1)" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center transition">+</button>
+              <span class="text-[11px] text-slate-500 w-7 text-center">${m.unit}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeQty(id, delta) {
+      const current = parseFloat(quantities[id] || 0);
+      const next = Math.max(0, current + delta);
+      quantities[id] = next;
+      renderMenuList();
+      updateSummary();
+    }
+
+    function setQty(id, val) {
+      quantities[id] = Math.max(0, parseFloat(val) || 0);
+      updateSummary();
+    }
+
+    function resetQuantities() {
+      const menus = currentTab === 'bottle' ? BOTTLE_MENUS : TEA_MENUS;
+      menus.forEach(m => delete quantities[m.id]);
+      renderMenuList();
+      updateSummary();
+    }
+
+    function calculateTotals() {
+      const menus = currentTab === 'bottle' ? BOTTLE_MENUS : TEA_MENUS;
+      const items = [];
+      const totals = {};
+      let totalTeaVol = 0;
+      let totalPuddingWeight = 0;
+
+      menus.forEach(m => {
+        const qty = parseFloat(quantities[m.id] || 0);
+        if (qty > 0) {
+          items.push({ id: m.id, name: m.name, qty, unit: m.unit });
+          if (m.yieldVol) totalTeaVol += m.yieldVol * qty;
+          if (m.yieldWeight) totalPuddingWeight += m.yieldWeight * qty;
+
+          Object.entries(m.recipe).forEach(([sku, val]) => {
+            totals[sku] = (totals[sku] || 0) + (val * qty);
+          });
+        }
+      });
+
+      const ingredients = Object.entries(totals).map(([sku, amount]) => ({
+        sku,
+        name: INGREDIENTS[sku]?.name || sku,
+        amount: Number(amount.toFixed(3))
+      }));
+
+      return { items, ingredients, totalTeaVol, totalPuddingWeight };
+    }
+
+    function updateSummary() {
+      const { items, ingredients, totalTeaVol, totalPuddingWeight } = calculateTotals();
+      const container = document.getElementById('summary-container');
+      const yieldBox = document.getElementById('yield-box');
+
+      if (totalTeaVol > 0 || totalPuddingWeight > 0) {
+        yieldBox.classList.remove('hidden');
+        yieldBox.innerHTML = '';
+        if (totalPuddingWeight > 0) {
+          yieldBox.innerHTML += `<div><strong>น้ำหนักพุดดิ้งสุทธิ:</strong> ~${totalPuddingWeight.toLocaleString()} g</div>`;
+        }
+        if (totalTeaVol > 0) {
+          yieldBox.innerHTML += `<div><strong>ปริมาตรน้ำชารวม:</strong> ${totalTeaVol.toLocaleString()} ml</div>`;
+        }
+      } else {
+        yieldBox.classList.add('hidden');
+      }
+
+      if (ingredients.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 text-slate-400 text-sm">
+            <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+            กรอกจำนวนด้านซ้ายเพื่อคำนวณวัตถุดิบ
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = ingredients.map(ing => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-1.5 py-0.5 rounded">${ing.sku}</span>
+            <p class="text-xs font-medium text-slate-700 mt-0.5 leading-tight">${ing.name}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-base font-bold text-slate-900">${ing.amount.toLocaleString(undefined, { maximumFractionDigits: 3 })}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copySummary() {
+      const { items, ingredients } = calculateTotals();
+      if (ingredients.length === 0) return;
+
+      const date = document.getElementById('recordDate').value;
+      const label = currentTab === 'bottle' ? 'ฝั่งกาแฟ/เมนูขวด' : 'ฝั่งบริวชา';
+      let text = `📋 สรุปตัดวัตถุดิบ (${label})\nวันที่: ${date}\n------------------\n`;
+      items.forEach(i => text += `• ${i.name}: ${i.qty} ${i.unit}\n`);
+      text += `\n📦 วัตถุดิบที่ต้องตัดรวม:\n`;
+      ingredients.forEach(ing => text += `- ${ing.sku} ${ing.name} : ${ing.amount}\n`);
+
+      navigator.clipboard.writeText(text).then(() => {
+        Swal.fire({ icon: 'success', title: 'คัดลอกเรียบร้อย', timer: 1200, showConfirmButton: false });
+      });
+    }
+
+    async function saveToSheet() {
+      if (API_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+        Swal.fire('ยังไม่ได้ใส่ URL', 'กรุณานำ Web App URL จาก Google Apps Script มาวางในตัวแปร API_URL ในโค้ดก่อนครับ', 'warning');
+        return;
+      }
+
+      const { items, ingredients } = calculateTotals();
+      if (items.length === 0) {
+        Swal.fire('ยังไม่มีข้อมูล', 'กรุณากรอกจำนวนรายการอย่างน้อย 1 รายการ', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btnSave');
+      btn.disabled = true;
+      btn.innerHTML = 'กำลังบันทึก...';
+
+      const payload = {
+        date: document.getElementById('recordDate').value,
+        category: currentTab,
+        items,
+        ingredients,
+        note: document.getElementById('recordNote').value,
+        recorder: document.getElementById('recorderName').value
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ!', text: 'ข้อมูลถูกส่งไปยัง Google Sheet แล้ว', timer: 1800, showConfirmButton: false });
+        resetQuantities();
+        document.getElementById('recordNote').value = '';
+      } catch (err) {
+        Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" class="w-5 h-5"></i> บันทึกการตัดสต็อกลง Google Sheet';
+        lucide.createIcons();
+      }
+    }
+
+    async function loadHistory() {
+      const container = document.getElementById('history-container');
+      if (API_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+        container.innerHTML = `<div class="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-2xl text-sm text-center">กรุณาใส่ Google Apps Script Web App URL ในโค้ดก่อนใช้งานประวัติย้อนหลังครับ</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="text-center py-12 text-slate-400">กำลังโหลดข้อมูล...</div>`;
+      try {
+        const res = await fetch(`${API_URL}?action=getHistory`);
+        const json = await res.json();
+        historyCache = json.data || [];
+        renderHistory();
+      } catch (err) {
+        container.innerHTML = `<div class="bg-rose-50 text-rose-700 p-4 rounded-2xl text-sm text-center">โหลดข้อมูลไม่สำเร็จ: ${err.message}</div>`;
+      }
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      const filterDate = document.getElementById('filterDate').value;
+      const filterCat = document.getElementById('filterCategory').value;
+
+      const filtered = historyCache.filter(r => {
+        if (filterDate && r.date !== filterDate) return false;
+        if (filterCat !== 'all' && r.category !== filterCat) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white p-10 rounded-2xl text-center text-slate-400 text-sm border border-slate-200/70">ไม่พบประวัติการบันทึก</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const isBottle = r.category === 'bottle';
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isBottle ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${isBottle ? 'เมนูขวด' : 'บริวชา'}
+                </span>
+                <span class="text-sm font-bold text-slate-800">${r.date}</span>
+              </div>
+              <span class="text-xs text-slate-400">${r.timestamp} ${r.recorder ? `• โดย ${r.recorder}` : ''}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <p class="font-bold text-slate-600 mb-1.5">รายการที่ผลิต</p>
+                <ul class="space-y-1 text-slate-700">
+                  ${r.items.map(i => `<li>• ${i.name} — <strong>${i.qty} ${i.unit}</strong></li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <p class="font-bold text-slate-600 mb-1.5">วัตถุดิบที่ตัดรวม</p>
+                <ul class="space-y-1 text-slate-700">
+                  ${r.ingredients.map(ing => `<li><span class="text-emerald-700 font-semibold">${ing.sku}</span> ${ing.name}: <strong>${ing.amount}</strong></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+            ${r.note ? `<div class="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-lg">หมายเหตุ: ${r.note}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('filterDate').addEventListener('change', renderHistory);
+    document.getElementById('filterCategory').addEventListener('change', renderHistory);
+  </script>
+</body>
+</html>
